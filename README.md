@@ -2,14 +2,24 @@
 
 Comparing RAG chunking strategies on the same set of documents, fully local (LM Studio + Chroma).
 
-RAG (Retrieval-Augmented Generation) in one line: chunk the documents, embed the chunks, store them, retrieve the ones closest to a question, then give them to an LLM to answer. How you cut the documents into chunks decides what can be found, so this project puts several chunking strategies side by side and runs the same query against each:
+RAG (Retrieval-Augmented Generation) in one line: chunk the documents, embed the chunks, store them, retrieve the ones closest to a question, then give them to an LLM to answer. How you cut the documents into chunks decides what can be found, so this project puts chunking strategies side by side and runs the same query against each.
 
-- **recursive**: split by size using natural boundaries (paragraphs, lines, words)
-- **semantic**: split where the meaning changes, using embeddings
-- **hierarchical**: small child chunks are searched, larger parent chunks are returned
-- **contextual**: an LLM describes each chunk before it is embedded
+## Strategies
 
-The strategies are added to this repository one commit at a time. The commit history follows the build.
+The strategies are added to this repository one commit at a time, so the commit history follows the build.
+
+| Strategy | How it works | Status |
+|---|---|---|
+| **Fixed-size** | Cut every N tokens with some overlap, ignoring sentence and paragraph boundaries. The naive baseline. | ⏳ planned |
+| **Recursive** | Split by size, but at natural boundaries first (paragraphs, then lines, then words). | ⏳ planned |
+| **Markdown / header-based** | Split at the document's headings, so each chunk is one section and keeps its heading path as metadata. | ⏳ planned |
+| **Semantic** | Split where the meaning changes, by comparing embeddings of neighbouring sentences. | ⏳ planned |
+| **Sentence-window** | Search single sentences for precise matches, but return each match with the sentences around it. | ⏳ planned |
+| **Hierarchical (parent-child)** | Search small child chunks, return the larger parent chunk they belong to. | ⏳ planned |
+| **Contextual** | An LLM writes a short description of each chunk, which is added to the chunk before embedding. | ⏳ planned |
+| **Proposition (agentic)** | An LLM rewrites the text into small standalone facts, and those facts are embedded. | ⏳ planned |
+| **Summary / multi-vector** | Search an LLM-written summary of each chunk, but return the original chunk text. | ⏳ planned |
+| **Late chunking** | Embed the whole document first with a long-context model, then cut the token vectors into chunks, so each chunk keeps the document's context. | ⏳ planned (needs per-token embeddings, which LM Studio does not provide) |
 
 ## The documents
 
