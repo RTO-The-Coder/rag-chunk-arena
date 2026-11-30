@@ -1,0 +1,18 @@
+# Azure docs (fetched separately, not committed)
+data/
+
+# Environment
+venv/
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Generated output
+chroma_db/
+reports/
+*.log
+
+# Editor tooling
+.github/
