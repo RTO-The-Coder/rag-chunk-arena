@@ -1,0 +1,30 @@
+"""
+Shared configuration for all chunking strategy scripts.
+
+LM Studio settings and run scope can be overridden with environment variables,
+so you can change them without editing this file, e.g. (PowerShell):
+    $env:LIMIT_DOCS = "10"; $env:RUN_TAG = "dry"; python chunking_recursive.py
+"""
+
+import os
+
+LM_STUDIO_URL = os.environ.get("LM_STUDIO_URL", "http://localhost:1234/v1")
+EMBED_MODEL = os.environ.get("EMBED_MODEL", "text-embedding-nomic-embed-text-v1.5@q8_0")
+
+DOCS_DIR = (
+    "./data/service-bus-messaging"  # .md files live here (see scripts/fetch_docs.py)
+)
+CHROMA_ROOT = "./chroma_db"  # each strategy gets its own subfolder/collection
+REPORTS_DIR = "./reports"  # each strategy writes a JSON report here
+
+LIMIT_DOCS = int(os.environ.get("LIMIT_DOCS", "0")) or None  # 0/unset = full corpus; e.g. 10 for a dry run
+RUN_TAG = os.environ.get("RUN_TAG", "")  # "" = real run; e.g. "dry" keeps a dry run separate
+
+CHUNK_SIZE = 450  # tokens, tiktoken cl100k_base
+CHUNK_OVERLAP = 0
+
+TOP_K = 4
+
+TEST_QUERY = "how do I authenticate to Azure Service Bus?"
+# expected best match within the corpus: authenticate-application.md
+# plausible confusable (similar wording, different mechanism): disable-local-authentication.md
