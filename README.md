@@ -12,7 +12,7 @@ The strategies are added to this repository one commit at a time, so the commit 
 |---|---|---|
 | **Fixed-size** | Cut every N tokens with some overlap, ignoring sentence and paragraph boundaries. The naive baseline. | ✅ |
 | **Recursive** | Split by size, but at natural boundaries first (paragraphs, then lines, then words). | ✅ |
-| **Markdown / header-based** | Split at the document's headings, so each chunk is one section and keeps its heading path as metadata. | ⏳ planned |
+| **Markdown / header-based** | Split at the document's headings, so each chunk is one section and keeps its heading path as metadata. | ✅ |
 | **Semantic** | Split where the meaning changes, by comparing embeddings of neighbouring sentences. | ⏳ planned |
 | **Sentence-window** | Search single sentences for precise matches, but return each match with the sentences around it. | ⏳ planned |
 | **Hierarchical (parent-child)** | Search small child chunks, return the larger parent chunk they belong to. | ⏳ planned |
