@@ -6,6 +6,7 @@ All settings come from config.py.
 LM Studio must be running locally (OpenAI-compatible endpoint) with the
 embedding model from config.py loaded.
 """
+
 import glob
 import json
 import os
@@ -42,7 +43,9 @@ def load_docs(folder: str = config.DOCS_DIR, strip: bool = False):
     """Load .md files (sorted, limited to config.LIMIT_DOCS). strip=True removes YAML frontmatter."""
     paths = sorted(glob.glob(f"{folder}/**/*.md", recursive=True))
     if not paths:
-        raise SystemExit(f"No .md files found in {folder}. Run: python scripts/fetch_docs.py")
+        raise SystemExit(
+            f"No .md files found in {folder}. Run: python scripts/fetch_docs.py"
+        )
     if config.LIMIT_DOCS:
         paths = paths[: config.LIMIT_DOCS]
     docs = []
@@ -51,15 +54,25 @@ def load_docs(folder: str = config.DOCS_DIR, strip: bool = False):
     if strip:
         for doc in docs:
             doc.page_content = strip_frontmatter(doc.page_content)
-    print(f"Loaded {len(docs)} documents from {folder}" + (" [frontmatter stripped]" if strip else ""), flush=True)
+    print(
+        f"Loaded {len(docs)} documents from {folder}"
+        + (" [frontmatter stripped]" if strip else ""),
+        flush=True,
+    )
     return docs
 
 
 def chunk_stats(chunks) -> dict:
     lengths = [token_len(c.page_content) for c in chunks]
     if not lengths:
-        return {"chunk_count": 0, "avg_tokens": 0, "min_tokens": 0, "max_tokens": 0,
-                "pct_200_399": 0, "empty_chunk_count": 0}
+        return {
+            "chunk_count": 0,
+            "avg_tokens": 0,
+            "min_tokens": 0,
+            "max_tokens": 0,
+            "pct_200_399": 0,
+            "empty_chunk_count": 0,
+        }
     healthy = sum(1 for n in lengths if 200 <= n <= 399)
     return {
         "chunk_count": len(chunks),
@@ -90,7 +103,6 @@ def get_embeddings():
     )
 
 
-
 def get_recursive_splitter(chunk_size: int = config.CHUNK_SIZE):
     return RecursiveCharacterTextSplitter.from_tiktoken_encoder(
         chunk_size=chunk_size,
@@ -104,7 +116,9 @@ def open_store(strategy: str, fresh: bool = False) -> Chroma:
         collection_name=f"rag_{strategy}",
         embedding_function=get_embeddings(),
         persist_directory=f"{config.CHROMA_ROOT}/{strategy}",
-        collection_metadata={"hnsw:space": "cosine"},  # cosine, so relevance scores are in 0..1
+        collection_metadata={
+            "hnsw:space": "cosine"
+        },  # cosine, so relevance scores are in 0..1
     )
     if fresh:
         store.delete_collection()
@@ -125,8 +139,11 @@ def reset_dir(path: str):
 def add_chunks(store: Chroma, chunks, batch_size: int = 20):
     """Embed and store chunks in batches, printing progress."""
     for i in range(0, len(chunks), batch_size):
-        store.add_documents(chunks[i:i + batch_size])
-        print(f"  stored {min(i + batch_size, len(chunks))}/{len(chunks)} chunks", flush=True)
+        store.add_documents(chunks[i : i + batch_size])
+        print(
+            f"  stored {min(i + batch_size, len(chunks))}/{len(chunks)} chunks",
+            flush=True,
+        )
 
 
 def retrieval_test(store: Chroma, query: str = config.TEST_QUERY) -> list:
@@ -147,5 +164,7 @@ def write_report(name: str, data: dict):
     os.makedirs(config.REPORTS_DIR, exist_ok=True)
     path = os.path.join(config.REPORTS_DIR, f"{name}.json")
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"embed_model": config.EMBED_MODEL, **data}, f, indent=2, ensure_ascii=False)
+        json.dump(
+            {"embed_model": config.EMBED_MODEL, **data}, f, indent=2, ensure_ascii=False
+        )
     print(f"Report written to {path}", flush=True)
