@@ -32,7 +32,7 @@ from langchain_text_splitters import MarkdownHeaderTextSplitter
 
 MIN_SECTION_TOKENS = 50
 MAX_SECTION_TOKENS = config.CHUNK_SIZE * 2
-PREPEND_PATH = False  # True: prefix the heading path to the embedded text
+PREPEND_PATH = True  # True: prefix the heading path to the embedded text
 
 HEADERS = [("#", "h1"), ("##", "h2"), ("###", "h3")]
 
