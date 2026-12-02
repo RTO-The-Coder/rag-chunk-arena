@@ -10,7 +10,7 @@ The strategies are added to this repository one commit at a time, so the commit 
 
 | Strategy | How it works | Status |
 |---|---|---|
-| **Fixed-size** | Cut every N tokens with some overlap, ignoring sentence and paragraph boundaries. The naive baseline. | ⏳ planned |
+| **Fixed-size** | Cut every N tokens with some overlap, ignoring sentence and paragraph boundaries. The naive baseline. | ✅ |
 | **Recursive** | Split by size, but at natural boundaries first (paragraphs, then lines, then words). | ✅ |
 | **Markdown / header-based** | Split at the document's headings, so each chunk is one section and keeps its heading path as metadata. | ⏳ planned |
 | **Semantic** | Split where the meaning changes, by comparing embeddings of neighbouring sentences. | ⏳ planned |
