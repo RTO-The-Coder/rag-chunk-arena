@@ -147,5 +147,5 @@ def write_report(name: str, data: dict):
     os.makedirs(config.REPORTS_DIR, exist_ok=True)
     path = os.path.join(config.REPORTS_DIR, f"{name}.json")
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+        json.dump({"embed_model": config.EMBED_MODEL, **data}, f, indent=2, ensure_ascii=False)
     print(f"Report written to {path}", flush=True)

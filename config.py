@@ -7,6 +7,7 @@ so you can change them without editing this file, e.g. (PowerShell):
 """
 
 import os
+import sys
 
 LM_STUDIO_URL = os.environ.get("LM_STUDIO_URL", "http://localhost:1234/v1")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "text-embedding-nomic-embed-text-v1.5@q8_0")
@@ -19,6 +20,12 @@ REPORTS_DIR = "./reports"  # each strategy writes a JSON report here
 
 LIMIT_DOCS = int(os.environ.get("LIMIT_DOCS", "0")) or None  # 0/unset = full corpus; e.g. 10 for a dry run
 RUN_TAG = os.environ.get("RUN_TAG", "")  # "" = real run; e.g. "dry" keeps a dry run separate
+
+# `python chunking_<name>.py --dry` = quick test run: 10 docs, separate "dry" store and report.
+# Explicit LIMIT_DOCS / RUN_TAG environment variables still take priority.
+if "--dry" in sys.argv:
+    LIMIT_DOCS = LIMIT_DOCS or 10
+    RUN_TAG = RUN_TAG or "dry"
 
 CHUNK_SIZE = 450  # tokens, tiktoken cl100k_base
 CHUNK_OVERLAP = 0
