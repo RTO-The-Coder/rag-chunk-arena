@@ -11,7 +11,7 @@ The strategies are added to this repository one commit at a time, so the commit 
 | Strategy | How it works | Status |
 |---|---|---|
 | **Fixed-size** | Cut every N tokens with some overlap, ignoring sentence and paragraph boundaries. The naive baseline. | ⏳ planned |
-| **Recursive** | Split by size, but at natural boundaries first (paragraphs, then lines, then words). | ⏳ planned |
+| **Recursive** | Split by size, but at natural boundaries first (paragraphs, then lines, then words). | ✅ |
 | **Markdown / header-based** | Split at the document's headings, so each chunk is one section and keeps its heading path as metadata. | ⏳ planned |
 | **Semantic** | Split where the meaning changes, by comparing embeddings of neighbouring sentences. | ⏳ planned |
 | **Sentence-window** | Search single sentences for precise matches, but return each match with the sentences around it. | ⏳ planned |
@@ -32,6 +32,16 @@ python scripts/fetch_docs.py
 This needs `git` on your PATH. It does a shallow, sparse clone and copies only the `.md` files of `articles/service-bus-messaging` into `data/service-bus-messaging/`. Re-running it does nothing if the docs are already there. To download a fresh copy, delete `data/service-bus-messaging/` first.
 
 > **Note:** the docs are always fetched at their latest version. Microsoft updates these articles regularly, so the number of files, the chunks and the retrieval results can differ from the ones shown in this repository or in related posts.
+
+## Quick test run
+
+Each strategy script takes a `--dry` flag that runs on only the first 10 documents and keeps its results separate (`chroma_db/<strategy>_dry`, `reports/<strategy>_dry.json`):
+
+```
+python chunking_recursive.py --dry
+```
+
+Without the flag, the script runs on the full corpus.
 
 ## License
 
