@@ -34,6 +34,7 @@ if "--dry" in sys.argv:
 CHUNK_SIZE = 450  # tokens, tiktoken cl100k_base
 CHUNK_OVERLAP = 0
 FIXED_CHUNK_OVERLAP = 50  # tokens, used only by chunking_fixed.py
+SENTENCE_WINDOW_SIZE = 3  # sentences on each side of a hit (sentence-window strategy)
 
 TOP_K = 4
 
