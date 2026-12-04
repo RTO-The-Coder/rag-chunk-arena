@@ -6,3 +6,4 @@ langchain-openai==1.4.1
 langchain-text-splitters==1.1.2
 tiktoken==0.13.0
 langchain-experimental==0.4.2
+langchain-classic==1.0.8

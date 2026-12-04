@@ -35,6 +35,8 @@ CHUNK_SIZE = 450  # tokens, tiktoken cl100k_base
 CHUNK_OVERLAP = 0
 FIXED_CHUNK_OVERLAP = 50  # tokens, used only by chunking_fixed.py
 SENTENCE_WINDOW_SIZE = 3  # sentences on each side of a hit (sentence-window strategy)
+PARENT_CHUNK_SIZE = 1000  # tokens, hierarchical strategy (parents are returned)
+CHILD_CHUNK_SIZE = 200  # tokens, hierarchical strategy (children are searched)
 
 TOP_K = 4
 

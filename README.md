@@ -15,7 +15,7 @@ The strategies are added to this repository one commit at a time, so the commit 
 | **Markdown / header-based** | Split at the document's headings, so each chunk is one section and keeps its heading path as metadata. | ✅ |
 | **Semantic** | Split where the meaning changes, by comparing embeddings of neighbouring sentences. | ✅ |
 | **Sentence-window** | Search single sentences for precise matches, but return each match with the sentences around it. | ✅ |
-| **Hierarchical (parent-child)** | Search small child chunks, return the larger parent chunk they belong to. | ⏳ planned |
+| **Hierarchical (parent-child)** | Search small child chunks, return the larger parent chunk they belong to. | ✅ |
 | **Contextual** | An LLM writes a short description of each chunk, which is added to the chunk before embedding. | ⏳ planned |
 | **Proposition (agentic)** | An LLM rewrites the text into small standalone facts, and those facts are embedded. | ⏳ planned |
 | **Summary / multi-vector** | Search an LLM-written summary of each chunk, but return the original chunk text. | ⏳ planned |
