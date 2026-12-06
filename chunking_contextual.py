@@ -11,8 +11,6 @@ Indexes into chroma_db/contextual and writes reports/contextual.json.
 Run: python chunking_contextual.py   (or --dry for 10 docs)
 """
 
-import hashlib
-import json
 import os
 
 from langchain_core.documents import Document
@@ -21,10 +19,13 @@ from langchain_core.prompts import ChatPromptTemplate
 import config
 from common import (
     add_chunks,
+    append_cache,
+    cache_key,
     chunk_stats,
     encoding,
     get_chat_model,
     get_recursive_splitter,
+    load_cache,
     load_docs,
     open_store,
     retrieval_test,
@@ -54,24 +55,6 @@ def document_window(text: str, chunk: str) -> str:
     return encoding.decode(tokens[start : start + budget])
 
 
-def cache_key(source: str, chunk: str) -> str:
-    raw = f"{source}\x00{chunk}\x00{config.CHAT_MODEL}"
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
-
-
-def load_cache() -> dict:
-    cache = {}
-    if os.path.exists(CACHE_PATH):
-        with open(CACHE_PATH, encoding="utf-8") as file:
-            for line in file:
-                try:
-                    row = json.loads(line)
-                    cache[row["key"]] = row["context"]
-                except (json.JSONDecodeError, KeyError):
-                    continue  # ignore a half-written last line after a crash
-    return cache
-
-
 def main():
     print("=== CONTEXTUAL RETRIEVAL ===")
     strategy = strategy_name("contextual")
@@ -82,7 +65,7 @@ def main():
     chat_model = get_chat_model()
 
     os.makedirs(config.CHROMA_ROOT, exist_ok=True)
-    cache = load_cache()
+    cache = load_cache(CACHE_PATH, "context")
     print(f"Cache: {len(cache)} entries in {CACHE_PATH}", flush=True)
 
     originals = []
@@ -96,7 +79,7 @@ def main():
             source = doc.metadata.get("source")
             chunks = splitter.split_documents([doc])
             for c, chunk in enumerate(chunks):
-                key = cache_key(source, chunk.page_content)
+                key = cache_key(source, chunk.page_content, config.CHAT_MODEL)
                 if key in cache:
                     context = cache[key]
                     cache_hits += 1

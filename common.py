@@ -8,6 +8,7 @@ embedding model from config.py loaded.
 """
 
 import glob
+import hashlib
 import json
 import os
 import re
@@ -39,15 +40,32 @@ def strip_frontmatter(text: str) -> str:
     return FRONTMATTER_PATTERN.sub("", text, count=1)
 
 
-def load_docs(folder: str = config.DOCS_DIR, strip: bool = False):
-    """Load .md files (sorted, limited to config.LIMIT_DOCS). strip=True removes YAML frontmatter."""
+def load_docs(
+    folder: str = config.DOCS_DIR,
+    strip: bool = False,
+    spread: bool = False,
+    always: tuple = (),
+):
+    """Load .md files (sorted, limited to config.LIMIT_DOCS). strip=True removes YAML frontmatter.
+
+    spread=True picks the limited docs at even intervals through the sorted list
+    instead of the first N, so a dry run covers the whole corpus. `always` lists
+    file names (e.g. "message-sessions.md") that are included in addition when
+    they exist.
+    """
     paths = sorted(glob.glob(f"{folder}/**/*.md", recursive=True))
     if not paths:
         raise SystemExit(
             f"No .md files found in {folder}. Run: python scripts/fetch_docs.py"
         )
-    if config.LIMIT_DOCS:
-        paths = paths[: config.LIMIT_DOCS]
+    if config.LIMIT_DOCS and config.LIMIT_DOCS < len(paths):
+        if spread:
+            n = config.LIMIT_DOCS
+            chosen = {paths[i * len(paths) // n] for i in range(n)}
+            chosen |= {p for p in paths if os.path.basename(p) in always}
+            paths = [p for p in paths if p in chosen]
+        else:
+            paths = paths[: config.LIMIT_DOCS]
     docs = []
     for p in paths:
         docs.extend(TextLoader(p, encoding="utf-8").load())
@@ -56,7 +74,8 @@ def load_docs(folder: str = config.DOCS_DIR, strip: bool = False):
             doc.page_content = strip_frontmatter(doc.page_content)
     print(
         f"Loaded {len(docs)} documents from {folder}"
-        + (" [frontmatter stripped]" if strip else ""),
+        + (" [frontmatter stripped]" if strip else "")
+        + (" [spread sample]" if spread and config.LIMIT_DOCS else ""),
         flush=True,
     )
     return docs
@@ -177,3 +196,31 @@ def get_chat_model(temperature: float = 0):
         api_key="not-needed",
         temperature=temperature,
     )
+
+
+# --- JSONL checkpoint cache (shared by the LLM strategies) -------------------
+# One row per LLM result: {"key": <sha256>, <field>: <value>}. Rows are appended
+# and flushed one at a time, so a crash loses at most the call in flight.
+
+
+def cache_key(*parts: str) -> str:
+    return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
+
+
+def load_cache(path: str, field: str) -> dict:
+    cache = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as file:
+            for line in file:
+                try:
+                    row = json.loads(line)
+                    cache[row["key"]] = row[field]
+                except (json.JSONDecodeError, KeyError):
+                    continue  # ignore a half-written last line after a crash
+    return cache
+
+
+def append_cache(file, key: str, field: str, value):
+    """Write one cache row to an open append-mode file and flush it."""
+    file.write(json.dumps({"key": key, field: value}, ensure_ascii=False) + "\n")
+    file.flush()
