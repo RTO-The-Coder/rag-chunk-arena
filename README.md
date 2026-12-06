@@ -18,7 +18,7 @@ The strategies are added to this repository one commit at a time, so the commit 
 | **Hierarchical (parent-child)** | Search small child chunks, return the larger parent chunk they belong to. | ✅ |
 | **Contextual** | An LLM writes a short description of each chunk, which is added to the chunk before embedding. | ✅ |
 | **Proposition (agentic)** | An LLM rewrites the text into small standalone facts, and those facts are embedded. | ✅ |
-| **Summary / multi-vector** | Search an LLM-written summary of each chunk, but return the original chunk text. | ⏳ planned |
+| **Summary / multi-vector** | Search an LLM-written summary of each chunk, but return the original chunk text. | ✅ |
 | **Late chunking** | Embed the whole document first with a long-context model, then cut the token vectors into chunks, so each chunk keeps the document's context. | ⏳ planned (needs per-token embeddings, which LM Studio does not provide) |
 
 ## The documents
