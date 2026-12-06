@@ -40,6 +40,12 @@ CHILD_CHUNK_SIZE = 200  # tokens, hierarchical strategy (children are searched)
 
 TOP_K = 4
 
+# Chat model for strategies that call an LLM. Use a non-reasoning model: reasoning
+# models burn their token budget on <think> and return empty content.
+CHAT_MODEL = os.environ.get("CHAT_MODEL", "mistralai/mistral-7b-instruct-v0.3")
+CONTEXT_DOC_MAX_TOKENS = 6000  # max document tokens sent with each chunk (contextual)
+
+
 TEST_QUERY = "how do I authenticate to Azure Service Bus?"
 # expected best match within the corpus: authenticate-application.md
 # plausible confusable (similar wording, different mechanism): disable-local-authentication.md

@@ -16,7 +16,7 @@ import shutil
 import tiktoken
 from langchain_chroma import Chroma
 from langchain_community.document_loaders import TextLoader
-from langchain_openai import OpenAIEmbeddings
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 import config
@@ -154,7 +154,7 @@ def retrieval_test(store: Chroma, query: str = config.TEST_QUERY) -> list:
             "rank": i + 1,
             "source": doc.metadata.get("source", "unknown"),
             "score": round(score, 4),
-            "preview": doc.page_content[:200],
+            "preview": doc.metadata.get("chunk_text", doc.page_content)[:200],
         }
         for i, (doc, score) in enumerate(found)
     ]
@@ -168,3 +168,12 @@ def write_report(name: str, data: dict):
             {"embed_model": config.EMBED_MODEL, **data}, f, indent=2, ensure_ascii=False
         )
     print(f"Report written to {path}", flush=True)
+
+
+def get_chat_model(temperature: float = 0):
+    return ChatOpenAI(
+        model=config.CHAT_MODEL,
+        base_url=config.LM_STUDIO_URL,
+        api_key="not-needed",
+        temperature=temperature,
+    )
