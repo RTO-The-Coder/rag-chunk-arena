@@ -40,6 +40,13 @@ CHILD_CHUNK_SIZE = 200  # tokens, hierarchical strategy (children are searched)
 
 TOP_K = 4
 
+# Late chunking (chunking_late.py) embeds with a local Hugging Face model, not LM Studio.
+LATE_MODEL = os.environ.get("LATE_MODEL", "jinaai/jina-embeddings-v2-base-en")
+# commit of the model's remote code (jinaai/jina-bert-implementation) that gets executed
+LATE_CODE_REVISION = "f3ec4cf7de7e561007f27c9efc7148b0bd713f81"
+LATE_MAX_TOKENS = 8192  # model context length; longer docs are processed in windows
+LATE_WINDOW_OVERLAP = 512  # tokens shared by neighbouring windows of a long document
+
 # Chat model for strategies that call an LLM. Use a non-reasoning model: reasoning
 # models burn their token budget on <think> and return empty content.
 CHAT_MODEL = os.environ.get("CHAT_MODEL", "mistralai/mistral-7b-instruct-v0.3")

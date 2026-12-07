@@ -7,3 +7,6 @@ langchain-text-splitters==1.1.2
 tiktoken==0.13.0
 langchain-experimental==0.4.2
 langchain-classic==1.0.8
+# late chunking only (chunking_late.py); transformers must stay below 5.x for its model
+torch==2.15.0
+transformers==4.57.6

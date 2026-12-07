@@ -19,7 +19,7 @@ The strategies are added to this repository one commit at a time, so the commit 
 | **Contextual** | An LLM writes a short description of each chunk, which is added to the chunk before embedding. | ✅ |
 | **Proposition (agentic)** | An LLM rewrites the text into small standalone facts, and those facts are embedded. | ✅ |
 | **Summary / multi-vector** | Search an LLM-written summary of each chunk, but return the original chunk text. | ✅ |
-| **Late chunking** | Embed the whole document first with a long-context model, then cut the token vectors into chunks, so each chunk keeps the document's context. | ⏳ planned (needs per-token embeddings, which LM Studio does not provide) |
+| **Late chunking** | Embed the whole document first with a long-context model, then cut the token vectors into chunks, so each chunk keeps the document's context. | ✅ (runs a local Hugging Face model, see below) |
 
 ## The documents
 
@@ -42,6 +42,17 @@ python chunking_recursive.py --dry
 ```
 
 Without the flag, the script runs on the full corpus.
+
+## Late chunking runs its own model
+
+Late chunking needs the embedding model's per-token vectors, and LM Studio's `/v1/embeddings` endpoint only returns one pooled vector per input. So `chunking_late.py` runs a long-context model (`jinaai/jina-embeddings-v2-base-en`, 8192 tokens) locally with `transformers` and `torch`, and it has its own Chroma collection and its own query embeddings. The packages are in `requirements.txt`; the model (a few hundred MB) is downloaded on first run:
+
+```
+pip install -r requirements.txt
+python chunking_late.py --dry
+```
+
+Documents longer than the model's limit are processed in overlapping windows, and the report lists them. Because this strategy uses a different embedding model than the others, its scores are not directly comparable with theirs.
 
 ## License
 
