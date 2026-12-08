@@ -95,10 +95,7 @@ def main():
                     context = (chat_model.invoke(prompt).content or "").strip()
                     if context:  # never cache empty output, so a re-run retries it
                         cache[key] = context
-                        cache_file.write(
-                            json.dumps({"key": key, "context": context}) + "\n"
-                        )
-                        cache_file.flush()
+                        append_cache(cache_file, key, "context", context)
 
                 if not context:
                     empty_contexts += 1
