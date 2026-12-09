@@ -53,6 +53,6 @@ CHAT_MODEL = os.environ.get("CHAT_MODEL", "mistralai/mistral-7b-instruct-v0.3")
 CONTEXT_DOC_MAX_TOKENS = 6000  # max document tokens sent with each chunk (contextual)
 
 
-TEST_QUERY = "how do I authenticate to Azure Service Bus?"
-# expected best match within the corpus: authenticate-application.md
-# plausible confusable (similar wording, different mechanism): disable-local-authentication.md
+# Test questions (each with the file that should answer it) live in this JSON file.
+# Load them with common.load_test_questions().
+TEST_QUESTIONS_FILE = "./test_questions.json"

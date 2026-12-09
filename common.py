@@ -165,8 +165,54 @@ def add_chunks(store: Chroma, chunks, batch_size: int = 20):
         )
 
 
-def retrieval_test(store: Chroma, query: str = config.TEST_QUERY) -> list:
-    """Run the test query against a plain similarity-search store."""
+def load_test_questions(path: str = config.TEST_QUESTIONS_FILE) -> list[dict]:
+    """Read and check the test questions: [{"question", "expected_source"}, ...]."""
+    try:
+        with open(path, encoding="utf-8") as file:
+            questions = json.load(file)
+    except (OSError, json.JSONDecodeError) as error:
+        raise SystemExit(f"Cannot read test questions from {path}: {error}")
+    if not isinstance(questions, list) or not questions:
+        raise SystemExit(f"{path} must hold a non-empty list of questions.")
+    for i, entry in enumerate(questions, start=1):
+        if not isinstance(entry, dict) or not all(
+            isinstance(entry.get(key), str) and entry[key].strip()
+            for key in ("question", "expected_source")
+        ):
+            raise SystemExit(
+                f'{path}: entry {i} needs "question" and "expected_source" (text).'
+            )
+        if not os.path.isfile(os.path.join(config.DOCS_DIR, entry["expected_source"])):
+            raise SystemExit(
+                f"{path}: entry {i} expects {entry['expected_source']}, "
+                f"which is not in {config.DOCS_DIR}."
+            )
+    return questions
+
+
+def run_retrieval_tests(search_fn, show=None) -> list[dict]:
+    """Ask every test question, one at a time, through search_fn(question).
+
+    search_fn returns that strategy's list of result dicts. `show(result)` prints
+    one result (default: rank, source, score). Returns the report entries:
+    [{"question", "expected_source", "results"}, ...].
+    """
+    tests = []
+    for entry in load_test_questions():
+        question, expected = entry["question"], entry["expected_source"]
+        print(f'\n--- Query: "{question}" (expected: {expected}) ---', flush=True)
+        results = search_fn(question)
+        for r in results:
+            if show:
+                show(r)
+            else:
+                print(f"  #{r['rank']} {r['source']} (score={r['score']})", flush=True)
+        tests.append({**entry, "results": results})
+    return tests
+
+
+def retrieval_test(store: Chroma, query: str) -> list:
+    """Run one test question against a plain similarity-search store."""
     found = store.similarity_search_with_relevance_scores(query, k=config.TOP_K)
     return [
         {

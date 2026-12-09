@@ -14,7 +14,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 import config
 from common import (
-    load_docs, open_store, reset_dir, stats, strategy_name, token_len, write_report,
+    load_docs, open_store, reset_dir, run_retrieval_tests, stats, strategy_name,
+    token_len, write_report,
 )
 
 # Metadata key ParentDocumentRetriever writes on each child to point at its parent.
@@ -132,21 +133,23 @@ def main():
     parent_stats = stats(parent_docs, "PARENT CHUNKS")
     child_stats = stats(child_docs, "CHILD CHUNKS")
 
-    found = search(vectorstore, docstore, config.TEST_QUERY, k=config.TOP_K)
-    retrieval = [
-        {
-            "rank": r["rank"],
-            "source": r["source"],
-            "score": r["score"],
-            "char_length": r["char_length"],
-            "preview": r["text"][:200],
-        }
-        for r in found
-    ]
-    print(f"\n--- Query: \"{config.TEST_QUERY}\" ---")
-    for r in retrieval:
+    def ask(question):
+        return [
+            {
+                "rank": r["rank"],
+                "source": r["source"],
+                "score": r["score"],
+                "char_length": r["char_length"],
+                "preview": r["text"][:200],
+            }
+            for r in search(vectorstore, docstore, question, k=config.TOP_K)
+        ]
+
+    def show(r):
         print(f"Rank {r['rank']} {r['source']} score={r['score']} ({r['char_length']} chars)")
         print("  " + r["preview"].replace("\n", " "))
+
+    tests = run_retrieval_tests(ask, show)
 
     write_report(strategy, {
         "strategy": strategy,
@@ -156,7 +159,7 @@ def main():
         "child_chunk_count": len(child_docs),
         "parent_stats": parent_stats,
         "child_stats": child_stats,
-        "retrieval_test": {"query": config.TEST_QUERY, "results": retrieval},
+        "retrieval_tests": tests,
     })
     print("\nDONE.")
 

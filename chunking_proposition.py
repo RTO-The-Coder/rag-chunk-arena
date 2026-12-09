@@ -44,6 +44,7 @@ from common import (
     load_cache,
     load_docs,
     open_store,
+    run_retrieval_tests,
     stats,
     strategy_name,
     write_report,
@@ -308,9 +309,12 @@ def main():
     store = open_store(strategy, fresh=True)
     add_chunks(store, props, batch_size=50)
 
-    results = search(store, config.TEST_QUERY)
-    for r in results:
-        print(f"  #{r['rank']} {r['source']} (score={r['score']}): {r['text'][:100]}")
+    tests = run_retrieval_tests(
+        lambda q: search(store, q),
+        show=lambda r: print(
+            f"  #{r['rank']} {r['source']} (score={r['score']}): {r['text'][:100]}"
+        ),
+    )
 
     stat_chunks = [d for d in props if not d.metadata.get("fallback")]
     s = stats(stat_chunks, "propositions")
@@ -346,7 +350,7 @@ def main():
             "llm_seconds": round(llm_seconds, 1),
             "proposition_stats": s,
             **s,
-            "retrieval_test": {"query": config.TEST_QUERY, "results": results},
+            "retrieval_tests": tests,
             "samples": samples,
         },
     )

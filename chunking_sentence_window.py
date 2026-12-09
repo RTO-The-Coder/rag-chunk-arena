@@ -25,6 +25,7 @@ from common import (
     add_chunks,
     load_docs,
     open_store,
+    run_retrieval_tests,
     stats,
     strategy_name,
     token_len,
@@ -180,16 +181,26 @@ def main():
     print("\nEmbedding sentences ...", flush=True)
     add_chunks(store, sentence_docs, batch_size=50)
 
-    results = search(store, config.TEST_QUERY, k=config.TOP_K)
-    result_tokens = [token_len(r["window"]) for r in results]
-    avg_returned = (
-        round(sum(result_tokens) / len(result_tokens), 1) if result_tokens else 0
-    )
-    print(f'\n--- Query: "{config.TEST_QUERY}" ---')
-    for r in results:
+
+    def show(r):
         print(f"Rank {r['rank']} {r['source']} (score {r['score']})")
         print("  matched: " + r["sentence"][:150].replace("\n", " "))
         print("  window:  " + r["window"][:200].replace("\n", " "))
+
+    found = run_retrieval_tests(lambda q: search(store, q, k=config.TOP_K), show)
+    result_tokens = [
+        token_len(r["window"]) for test in found for r in test["results"]
+    ]
+    avg_returned = (
+        round(sum(result_tokens) / len(result_tokens), 1) if result_tokens else 0
+    )
+    tests = [
+        {
+            **test,
+            "results": [{**r, "preview": r["window"][:200]} for r in test["results"]],
+        }
+        for test in found
+    ]
     print(f"avg tokens of returned windows: {avg_returned}")
 
     elapsed = round(time.time() - start, 1)
@@ -205,10 +216,7 @@ def main():
             "avg_window_tokens": avg_window,
             "avg_returned_window_tokens": avg_returned,
             "elapsed_seconds": elapsed,
-            "retrieval_test": {
-                "query": config.TEST_QUERY,
-                "results": [{**r, "preview": r["window"][:200]} for r in results],
-            },
+            "retrieval_tests": tests,
         },
     )
     print("\nDONE.")

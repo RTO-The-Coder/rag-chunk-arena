@@ -29,6 +29,7 @@ from common import (
     load_docs,
     open_store,
     retrieval_test,
+    run_retrieval_tests,
     strategy_name,
     write_report,
 )
@@ -141,9 +142,7 @@ def main():
     store = open_store(strategy, fresh=True)
     add_chunks(store, contextualized)
 
-    results = retrieval_test(store)
-    for r in results:
-        print(f"  #{r['rank']} {r['source']} (score={r['score']})")
+    tests = run_retrieval_tests(lambda q: retrieval_test(store, q))
 
     write_report(
         strategy,
@@ -155,7 +154,7 @@ def main():
             "original_chunk_stats": chunk_stats(originals),
             "contextualized_chunk_stats": chunk_stats(contextualized),
             **chunk_stats(contextualized),
-            "retrieval_test": {"query": config.TEST_QUERY, "results": results},
+            "retrieval_tests": tests,
             "context_leak_samples": samples,
         },
     )

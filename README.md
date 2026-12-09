@@ -57,7 +57,7 @@ Each command runs from the project root.
 |---|---|
 | Build one strategy | `python chunking_recursive.py` |
 | Build all ten, one after another | `python run_all.py` |
-| Ask the test question of every built strategy | `python query_all.py` |
+| Ask every test question of every built strategy | `python query_all.py` |
 | Compare all strategies (table, plus `reports/comparison.csv`) | `python compare_reports.py` |
 
 Add `--dry` to any of them for a quick test on a few documents (details below). Build times on the full corpus vary a lot: most strategies take minutes, semantic about half an hour, and the three LLM-based ones (contextual, proposition, summary) can take hours. Their LLM answers are cached in `chroma_db/`, so an interrupted build resumes instead of starting over.
@@ -69,6 +69,10 @@ $env:CHAT_MODEL = "your-model"; python chunking_summary.py
 ```
 
 Supported: `LM_STUDIO_URL`, `EMBED_MODEL`, `CHAT_MODEL`, `LATE_MODEL`, `LIMIT_DOCS`, `RUN_TAG`.
+
+## Test questions
+
+The questions live in `test_questions.json`, a list of `{"question": ..., "expected_source": ...}`. `expected_source` is the file in `data/service-bus-messaging/` that should answer the question. To add one, append an entry (check the file name exists), then run `python query_all.py` and `python compare_reports.py`. The compare table and CSV get one rank column per question. Each strategy build also runs the questions and stores them in its own report, so a build only knows the questions that existed when it ran; `query_all.py` always uses the current list.
 
 ## Quick test run
 

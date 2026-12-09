@@ -22,6 +22,7 @@ from common import (
     get_recursive_splitter,
     load_docs,
     open_store,
+    run_retrieval_tests,
     stats,
     strategy_name,
     token_len,
@@ -80,7 +81,7 @@ def split_doc(doc, md_splitter, recursive):
     return chunks, n_sections, n_resplit
 
 
-def retrieval_with_headers(store, query: str = config.TEST_QUERY) -> list:
+def retrieval_with_headers(store, query: str) -> list:
     found = store.similarity_search_with_relevance_scores(query, k=config.TOP_K)
     return [
         {
@@ -119,9 +120,12 @@ def main():
     store = open_store(strategy, fresh=True)
     add_chunks(store, chunks)
 
-    results = retrieval_with_headers(store)
-    for r in results:
-        print(f"  #{r['rank']} {r['source']} [{r['headers']}] (score={r['score']})")
+    tests = run_retrieval_tests(
+        lambda q: retrieval_with_headers(store, q),
+        show=lambda r: print(
+            f"  #{r['rank']} {r['source']} [{r['headers']}] (score={r['score']})"
+        ),
+    )
 
     write_report(
         strategy,
@@ -134,7 +138,7 @@ def main():
             "min_section_tokens": MIN_SECTION_TOKENS,
             "max_section_tokens": MAX_SECTION_TOKENS,
             "prepend_path": PREPEND_PATH,
-            "retrieval_test": {"query": config.TEST_QUERY, "results": results},
+            "retrieval_tests": tests,
         },
     )
     print("\nDONE.")

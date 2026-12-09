@@ -27,6 +27,7 @@ from common import (
     get_recursive_splitter,
     load_docs,
     retrieval_test,
+    run_retrieval_tests,
     strategy_name,
     write_report,
 )
@@ -184,9 +185,7 @@ def main():
         )
     print(f"Stored {len(chunks)} chunks", flush=True)
 
-    results = retrieval_test(store)
-    for r in results:
-        print(f"  #{r['rank']} {r['source']} (score={r['score']})")
+    tests = run_retrieval_tests(lambda q: retrieval_test(store, q))
 
     write_report(
         strategy,
@@ -197,7 +196,7 @@ def main():
             "embed_seconds": embed_seconds,
             "docs_over_max_length": long_docs,
             **chunk_stats(chunks),
-            "retrieval_test": {"query": config.TEST_QUERY, "results": results},
+            "retrieval_tests": tests,
         },
     )
     print("\nDONE.")

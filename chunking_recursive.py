@@ -11,6 +11,7 @@ from common import (
     load_docs,
     open_store,
     retrieval_test,
+    run_retrieval_tests,
     stats,
     strategy_name,
     strip_frontmatter,
@@ -45,9 +46,7 @@ def main():
     store = open_store(strategy, fresh=True)
     add_chunks(store, fixed_chunks)
 
-    results = retrieval_test(store)
-    for r in results:
-        print(f"  #{r['rank']} {r['source']} (score={r['score']})")
+    tests = run_retrieval_tests(lambda q: retrieval_test(store, q))
 
     write_report(
         strategy,
@@ -55,7 +54,7 @@ def main():
             "strategy": strategy,
             **after,
             "before_fix": before,
-            "retrieval_test": {"query": config.TEST_QUERY, "results": results},
+            "retrieval_tests": tests,
         },
     )
     print("\nDONE.")

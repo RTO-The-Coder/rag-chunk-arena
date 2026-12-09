@@ -1,0 +1,34 @@
+[
+  {
+    "question": "how do I authenticate to Azure Service Bus?",
+    "expected_source": "authenticate-application.md"
+  },
+  {
+    "question": "How do I stop the same message being sent twice from being processed twice?",
+    "expected_source": "duplicate-detection.md"
+  },
+  {
+    "question": "Why does a message end up in the dead-letter queue after too many delivery attempts?",
+    "expected_source": "service-bus-dead-letter-queues.md"
+  },
+  {
+    "question": "How can I guarantee first-in-first-out handling of related messages?",
+    "expected_source": "message-sessions.md"
+  },
+  {
+    "question": "How large can a single message be on the Premium tier?",
+    "expected_source": "service-bus-premium-messaging.md"
+  },
+  {
+    "question": "How do subscribers choose which topic messages they receive?",
+    "expected_source": "topic-filters.md"
+  },
+  {
+    "question": "How do I set the minimum TLS version on a namespace in the portal or CLI?",
+    "expected_source": "transport-layer-security-configure-minimum-version.md"
+  },
+  {
+    "question": "How do I turn off shared access key authentication and use only Entra ID?",
+    "expected_source": "disable-local-authentication.md"
+  }
+]

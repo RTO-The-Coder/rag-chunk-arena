@@ -29,6 +29,7 @@ from common import (
     load_cache,
     load_docs,
     open_store,
+    run_retrieval_tests,
     reset_dir,
     strategy_name,
     token_len,
@@ -168,22 +169,24 @@ def main():
         for i in range(0, len(originals), step)[:NUM_SAMPLES]
     ]
 
-    found = search(store, docstore, config.TEST_QUERY, k=config.TOP_K)
-    retrieval = [
-        {
-            "rank": r["rank"],
-            "source": r["source"],
-            "score": r["score"],
-            "summary": r["summary"],
-            "preview": r["text"][:200],
-        }
-        for r in found
-    ]
-    print(f"\n--- Query: \"{config.TEST_QUERY}\" ---")
-    for r in retrieval:
+    def ask(question):
+        return [
+            {
+                "rank": r["rank"],
+                "source": r["source"],
+                "score": r["score"],
+                "summary": r["summary"],
+                "preview": r["text"][:200],
+            }
+            for r in search(store, docstore, question, k=config.TOP_K)
+        ]
+
+    def show(r):
         print(f"Rank {r['rank']} {r['source']} score={r['score']}")
         print("  summary: " + r["summary"].replace("\n", " "))
         print("  original: " + r["preview"].replace("\n", " "))
+
+    tests = run_retrieval_tests(ask, show)
 
     write_report(
         strategy,
@@ -197,7 +200,7 @@ def main():
             "original_chunk_stats": chunk_stats(originals),
             "summary_stats": chunk_stats(summaries),
             **chunk_stats(originals),
-            "retrieval_test": {"query": config.TEST_QUERY, "results": retrieval},
+            "retrieval_tests": tests,
             "samples": samples,
         },
     )
