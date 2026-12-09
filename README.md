@@ -120,3 +120,5 @@ Results depend on the version of the docs you fetch and on your local models, so
 ## License
 
 [MIT](LICENSE)
+
+Copyright (c) 2026 RTO-The-Coder
